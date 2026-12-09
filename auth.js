@@ -2,8 +2,14 @@ const signupTab=document.getElementById('signupTab');
 const signinTab=document.getElementById('signinTab');
 const signupPanel=document.getElementById('signupPanel');
 const signinPanel=document.getElementById('signinPanel');
+const signedInPanel=document.getElementById('signedInPanel');
 const statusBox=document.getElementById('authStatus');
 const showStatus=(message)=>{statusBox.textContent=message;statusBox.classList.add('show')};
+const ready=window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_ANON_KEY;
+const client=ready?window.supabase.createClient(window.WONDERLAND_SUPABASE_URL,window.WONDERLAND_SUPABASE_ANON_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+}):null;
+
 function selectTab(tab){
   const signup=tab==='signup';
   signupPanel.hidden=!signup;signinPanel.hidden=signup;
@@ -13,35 +19,81 @@ function selectTab(tab){
 }
 signupTab.addEventListener('click',()=>selectTab('signup'));
 signinTab.addEventListener('click',()=>selectTab('signin'));
-const ready=window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_ANON_KEY;
-const client=ready?window.supabase.createClient(window.WONDERLAND_SUPABASE_URL,window.WONDERLAND_SUPABASE_ANON_KEY):null;
-if(!client)showStatus('Account creation is not connected yet. Add your Supabase Project URL and publishable key in auth-config.js to activate secure accounts and email verification.');
-if(new URLSearchParams(location.search).get('verified')==='1')showStatus('Email confirmation link opened. You can now sign in with your verified account.');
+
+async function showSignedIn(user){
+  const {data}=await client.from('profiles').select('username,display_name').eq('id',user.id).maybeSingle();
+  signupPanel.hidden=true;signinPanel.hidden=true;
+  document.getElementById('authTabs').hidden=true;
+  signedInPanel.hidden=false;
+  document.getElementById('signedInName').textContent=data?.display_name||data?.username||user.email||'Explorer';
+  document.getElementById('signedInUsername').textContent=data?.username?'@'+data.username:'';
+}
+async function refreshSession(){
+  if(!client)return;
+  const {data:{session}}=await client.auth.getSession();
+  if(session) await showSignedIn(session.user);
+}
+if(!client)showStatus('Account creation is not connected yet. Please try again later.');
+if(new URLSearchParams(location.search).get('verified')==='1')showStatus('Email confirmed! You can now sign in.');
+
 document.getElementById('signupForm').addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!client)return showStatus('Account setup is not connected yet. First add the Supabase project details to auth-config.js.');
+  if(!client)return showStatus('Account setup is not connected yet.');
   const form=new FormData(event.currentTarget);
-  const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Creating account…';
+  const username=String(form.get('username')).trim().toLowerCase();
+  const displayName=String(form.get('displayName')).trim();
+  if(!/^[a-z0-9_]{3,20}$/.test(username))return showStatus('Username must be 3–20 characters: English letters, numbers or underscores.');
+  if(!/^[A-Za-z0-9]{1,20}$/.test(displayName))return showStatus('Display name can use English letters and numbers only (up to 20 characters).');
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent='Checking username…';
   try{
-    const {data,error}=await client.auth.signUp({email:String(form.get('email')).trim(),password:String(form.get('password')),options:{data:{player_name:String(form.get('playerName')).trim()},emailRedirectTo:location.origin+'/signup.html?verified=1'}});
+    const {data:existing,error:lookupError}=await client.from('profiles').select('id').eq('username',username).maybeSingle();
+    if(lookupError)throw lookupError;
+    if(existing)throw new Error('That username is already taken. Please choose another one.');
+    button.textContent='Creating account…';
+    const {data,error}=await client.auth.signUp({
+      email:String(form.get('email')).trim(),
+      password:String(form.get('password')),
+      options:{data:{username,display_name:displayName},emailRedirectTo:location.origin+'/signup.html?verified=1'}
+    });
     if(error)throw error;
-    if(data.session)showStatus('Your account is ready! You are signed in.');
-    else showStatus('Almost there! Check your inbox for the WonderLand verification email, then click its confirmation link before signing in.');
+    if(data.session)await showSignedIn(data.user);
+    else showStatus('Almost there! Check your inbox and verify your email. Your username is reserved for your account.');
     event.currentTarget.reset();
-  }catch(error){showStatus(error.message||'Could not create your account. Please try again.');}
-  finally{button.disabled=false;button.textContent='Create player account ↗';}
+  }catch(error){
+    const message=error.message||'Could not create your account. Please try again.';
+    showStatus(/username|duplicate|unique/i.test(message)?'That username is already taken or invalid. Please choose another one.':message);
+  }finally{button.disabled=false;button.textContent='Create player account ↗';}
 });
+
 document.getElementById('signinForm').addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!client)return showStatus('Account sign-in is not connected yet. First add the Supabase project details to auth-config.js.');
-  const form=new FormData(event.currentTarget);const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Signing in…';
-  try{const {data,error}=await client.auth.signInWithPassword({email:String(form.get('email')).trim(),password:String(form.get('password'))});if(error)throw error;showStatus('You are signed in. Welcome back, explorer!');}
-  catch(error){showStatus(error.message||'Could not sign in. Check your email and password.');}
+  if(!client)return showStatus('Account sign-in is not connected yet.');
+  const form=new FormData(event.currentTarget);
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent='Signing in…';
+  try{
+    const {data,error}=await client.auth.signInWithPassword({email:String(form.get('email')).trim(),password:String(form.get('password'))});
+    if(error)throw error;
+    await showSignedIn(data.user);
+  }catch(error){showStatus(error.message||'Could not sign in. Check your email and password.');}
   finally{button.disabled=false;button.textContent='Sign in ↗';}
 });
+
+document.getElementById('signOutButton').addEventListener('click',async()=>{
+  const {error}=await client.auth.signOut();
+  if(error)return showStatus(error.message);
+  signedInPanel.hidden=true;document.getElementById('authTabs').hidden=false;selectTab('signin');
+  showStatus('You have signed out.');
+});
 document.getElementById('resetPassword').addEventListener('click',async()=>{
-  if(!client)return showStatus('Password reset becomes available after Supabase is connected.');
-  const email=document.getElementById('signinEmail').value.trim();if(!email)return showStatus('Enter your email address above first.');
+  if(!client)return showStatus('Password reset is not available yet.');
+  const email=document.getElementById('signinEmail').value.trim();
+  if(!email)return showStatus('Enter your email address above first.');
   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/signup.html'});
   showStatus(error?error.message:'If an account exists for that email, a password reset link has been sent.');
 });
+if(client){
+  refreshSession();
+  client.auth.onAuthStateChange((_event,session)=>{if(session)showSignedIn(session.user);});
+}
