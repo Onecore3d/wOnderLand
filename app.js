@@ -5,14 +5,24 @@ document.getElementById('okDialog').addEventListener('click',()=>dialog.close())
 document.getElementById('year').textContent=new Date().getFullYear();
 
 // Use the visitor's device clock, not the server's clock, to choose the palette.
-function updateTheme(){
-  const hour=new Date().getHours();
-  const isNight=hour>=19||hour<7;
+const themeToggle=document.getElementById('themeToggle');
+function setTheme(isNight){
   document.body.classList.toggle('night',isNight);
   document.querySelector('meta[name="theme-color"]').setAttribute('content',isNight?'#171329':'#fff9e9');
+  if(themeToggle){
+    themeToggle.classList.toggle('is-night',isNight);
+    themeToggle.setAttribute('aria-label',isNight?'Switch to day theme':'Switch to night theme');
+    themeToggle.setAttribute('aria-pressed',String(isNight));
+  }
+}
+function updateTheme(){
+  const hour=new Date().getHours();
+  setTheme(hour>=19||hour<7);
 }
 updateTheme();
 setInterval(updateTheme,60_000);
+// Let visitors preview either palette; the automatic local-time theme resumes on reload.
+themeToggle?.addEventListener('click',()=>setTheme(!document.body.classList.contains('night')));
 
 // Cloudflare Pages adds the visitor's country code from the request IP.
 // Only a country code is returned; no GPS or precise location is collected.
