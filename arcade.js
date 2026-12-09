@@ -10,7 +10,7 @@
   if(!modes)return;
   modes.innerHTML='';
   const shell=document.createElement('div');shell.className='arcade-shell';
-  shell.innerHTML='<div class="arcade-top"><p class="eyebrow">WONDERLAND ARCADE · SOLO PLAY</p><div class="arcade-actions"><button id="rulesBtn" class="arcade-btn" type="button">Rules</button><button id="guestInvite" class="arcade-btn" type="button">Invite as guest ↗</button><a href="index.html#starter-games">← Game library</a></div></div><h1>'+title+'</h1><p class="muted" id="arcadeIntro">Play, score points and try to beat your best.</p><div class="arcade-stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><button id="restart" class="arcade-btn">Restart</button></div><div id="rulesPanel" class="arcade-rules" hidden></div><div id="playArea" class="play-area"></div><p id="gameMessage" class="game-message" aria-live="polite">Good luck!</p>';
+  shell.innerHTML='<div class="arcade-top"><p class="eyebrow">WONDERLAND ARCADE · SOLO PLAY</p><div class="arcade-actions"><button id="rulesBtn" class="arcade-btn" type="button">Rules</button><button id="multiBtn" class="arcade-btn" type="button">Multiplayer</button><button id="guestInvite" class="arcade-btn" type="button">Invite as guest ↗</button><a href="index.html#starter-games">← Game library</a></div></div><h1>'+title+'</h1><p class="muted" id="arcadeIntro">Play, score points and try to beat your best.</p><div class="arcade-stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><button id="restart" class="arcade-btn">Restart</button></div><div id="rulesPanel" class="arcade-rules" hidden></div><div id="playArea" class="play-area"></div><p id="gameMessage" class="game-message" aria-live="polite">Good luck!</p>';
   modes.append(shell);
   const area=$('#playArea'),msg=$('#gameMessage');let score=0,timer=null,cleanup=()=>{};
   const ruleText={
@@ -32,6 +32,105 @@
   $('#rulesPanel').textContent=rules;
   $('#rulesBtn').onclick=()=>{const p=$('#rulesPanel');p.hidden=!p.hidden};
   $('#guestInvite').onclick=async()=>{const url=new URL('game.html',location.href);url.searchParams.set('game',id);const data={title:'Join my WonderLand game',text:'Play '+title+' with me on WonderLand!',url:url.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);say('Guest game link copied! Send it to your friend.')}else{say('Share this guest link: '+url.href)}}catch(e){if(e.name!=='AbortError')say('Share this link with your friend: '+url.href)}};
+
+
+  const multiplayerIds=['connect4','rps','chess','checkers','battleship','dots','ludo','backgammon','pong','wordbattle','corners'];
+  let multiDb=null,multiRoom=null,multiChannel=null,multiSession=null,multiMode=false;
+  if(multiplayerIds.includes(id)&&window.supabase&&window.WONDERLAND_SUPABASE_URL){
+    multiDb=window.supabase.createClient(window.WONDERLAND_SUPABASE_URL,window.WONDERLAND_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  } else { $('#multiBtn').disabled=true; $('#multiBtn').title='This game is not a two-player game.'; }
+  async function multiAuth(){
+    const got=await multiDb.auth.getSession();multiSession=got.data.session;
+    if(!multiSession){const anon=await multiDb.auth.signInAnonymously();if(anon.error){say('Guest multiplayer could not start: '+anon.error.message);return false}multiSession=anon.data.session;localStorage.setItem('wonderland-guest-mode','1')}
+    return true;
+  }
+  function roomLink(r){return location.origin+location.pathname+'?game='+encodeURIComponent(id)+'&invite='+encodeURIComponent(r.invite_code)}
+  function showMultiLobby(){
+    area.innerHTML='<h2>Play '+title+' online</h2><p>Invite a friend with a private link, or find a random opponent. Guest play uses a temporary account.</p><div class="choice-grid"></div><p id="multiRoomInfo" class="muted"></p>';
+    const g=$('.choice-grid');
+    g.append(button('Create invite room',()=>createMultiRoom()));
+    g.append(button('Find random player',()=>findMultiRoom()));
+    const invite=input('Paste invite code');g.append(invite,button('Join room',()=>joinMultiRoom(invite.value.trim())));
+  }
+  async function createMultiRoom(){
+    if(!await multiAuth())return;
+    const {data,error}=await multiDb.rpc('create_wonderland_room',{p_game_id:id});
+    if(error){say(error.message);return}
+    multiRoom=data;multiMode=true;watchMultiRoom();
+    const url=roomLink(data);area.innerHTML='<h2>Room created</h2><p>Share this link with your opponent:</p><input class="arcade-input" readonly value="'+url.replace(/"/g,'&quot;')+'"><div class="choice-grid"></div><p id="multiRoomInfo">Waiting for the second player…</p>';
+    const g=$('.choice-grid');g.append(button('Copy invite link',async()=>{try{await navigator.clipboard.writeText(url);say('Invite link copied.')}catch{say(url)}}),button('Share link',()=>{if(navigator.share)navigator.share({title:'Join my WonderLand match',url});else say(url)}));
+  }
+  async function findMultiRoom(){
+    if(!await multiAuth())return;say('Finding an opponent…');
+    const {data,error}=await multiDb.rpc('find_wonderland_match',{p_game_id:id});
+    if(error){say(error.message);return}multiRoom=data;multiMode=true;watchMultiRoom();renderMultiGame();
+  }
+  async function joinMultiRoom(code){
+    if(!await multiAuth())return;
+    const {data,error}=await multiDb.rpc('join_wonderland_room',{p_invite_code:code.toUpperCase()});
+    if(error){say(error.message);return}multiRoom=data;multiMode=true;watchMultiRoom();renderMultiGame();
+  }
+  function watchMultiRoom(){
+    if(multiChannel)multiDb.removeChannel(multiChannel);
+    multiChannel=multiDb.channel('arcade-room-'+multiRoom.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'game_rooms',filter:'id=eq.'+multiRoom.id},e=>{multiRoom=e.new;renderMultiGame()}).subscribe();
+    renderMultiGame();
+  }
+  function renderMultiGame(){
+    if(!multiRoom)return;
+    const mine=multiSession?.user?.id===multiRoom.host_id?'X':'O',state=multiRoom.state||{};
+    area.innerHTML='<p><b>'+ (multiRoom.status==='waiting'?'Waiting for opponent…':multiRoom.status==='finished'?'Match finished':'Live match')+'</b> · You are Player '+mine+'</p><p id="multiTurn"></p><div id="multiBoard"></div><button id="multiCopy" class="arcade-btn">Copy room link</button>';
+    $('#multiCopy').onclick=async()=>{const u=roomLink(multiRoom);try{await navigator.clipboard.writeText(u);say('Link copied')}catch{say(u)}};
+    if(multiRoom.status==='waiting')return;
+    if(id==='connect4')drawConnect4Online(mine,state);
+    else if(id==='rps')drawRpsOnline(mine,state);
+    else $('#multiBoard').textContent='This game room is connected. Its full online move controls are being added next.';
+  }
+  async function submitMultiState(next){
+    const {data,error}=await multiDb.rpc('submit_wonderland_game_state',{p_room_id:multiRoom.id,p_state:next});
+    if(error){say(error.message);return false}multiRoom=data;renderMultiGame();return true;
+  }
+  function drawConnect4Online(mine,state){
+    const board=Array.isArray(state.board)&&state.board.length===42?state.board:Array(42).fill('');
+    $('#multiTurn').textContent=state.winner?'Winner: '+state.winner:state.turn===mine?'Your turn':'Opponent’s turn';
+    const grid=document.createElement('div');grid.className='connect-grid';
+    for(let r=0;r<6;r++)for(let col=0;col<7;col++){
+      const b=button(board[r*7+col]||'·',async()=>{
+        if(state.turn!==mine||multiRoom.status!=='playing'||state.winner)return;
+        const next=[...board];let row=-1;for(let rr=5;rr>=0;rr--)if(!next[rr*7+col]){row=rr;break}if(row<0)return;
+        next[row*7+col]=mine;
+        let won=false;for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(next[y*7+x]===mine&&[[0,1],[1,0],[1,1],[1,-1]].some(([dy,dx])=>[1,2,3].every(n=>{const yy=y+dy*n,xx=x+dx*n;return yy>=0&&yy<6&&xx>=0&&xx<7&&next[yy*7+xx]===mine})))won=true;
+        const full=next.every(Boolean);
+        await submitMultiState({board:next,turn:mine==='X'?'O':'X',winner:won?mine:null,finished:won||full});
+      });b.disabled=state.turn!==mine||multiRoom.status!=='playing'||!!board[r*7+col]||!!state.winner;grid.append(b);
+    }
+    $('#multiBoard').append(grid);
+  }
+  function drawRpsOnline(mine,state){
+    const choices=state.choices||{},myChoice=choices[mine],other=mine==='X'?'O':'X';
+    $('#multiTurn').textContent=state.winner?'Winner: '+state.winner:myChoice?'Your choice is locked. Waiting for opponent…':'Choose rock, paper or scissors.';
+    const g=document.createElement('div');g.className='choice-grid';
+    ['Rock ✊','Paper ✋','Scissors ✌️'].forEach((label,i)=>g.append(button(label,async()=>{
+      if(myChoice||state.winner||multiRoom.status!=='playing')return;
+      const nextChoices={...choices,[mine]:['rock','paper','scissors'][i]};
+      let next={...state,choices:nextChoices,turn:other};
+      if(nextChoices.X&&nextChoices.O){
+        const a=nextChoices.X,b=nextChoices.O,win=a===b?null:((a==='rock'&&b==='scissors')||(a==='scissors'&&b==='paper')||(a==='paper'&&b==='rock')?'X':'O');
+        const scores={...(state.scores||{X:0,O:0})};if(win)scores[win]++;
+        const done=scores.X===2||scores.O===2;
+        next={turn:'X',choices:{},scores,winner:done?(scores.X===2?'X':'O'):null,finished:done,lastRound:win||'draw'};
+      }
+      await submitMultiState(next);
+    })));
+    if(state.lastRound)$('#multiTurn').textContent+=' · Previous round: '+state.lastRound;
+    if(state.scores)$('#multiTurn').textContent+=' · Score X '+state.scores.X+' — O '+state.scores.O;
+    $('#multiBoard').append(g);
+  }
+  $('#multiBtn').onclick=()=>{
+    if(!multiDb){say('Multiplayer is not available for this game.');return}
+    if(!multiMode)showMultiLobby();else renderMultiGame();
+  };
+  const incomingInvite=new URLSearchParams(location.search).get('invite');
+  if(incomingInvite&&multiplayerIds.includes(id)&&multiDb){multiAuth().then(ok=>{if(ok)joinMultiRoom(incomingInvite)});}
 
   const bestKey='wonderland-best-'+id, bestEl=$('#best');bestEl.textContent=localStorage.getItem(bestKey)||'0';
   function points(n=1){score+=n;$('#score').textContent=score;if(score>+(localStorage.getItem(bestKey)||0)){localStorage.setItem(bestKey,score);bestEl.textContent=score}}
