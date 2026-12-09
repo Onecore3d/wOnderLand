@@ -47,3 +47,19 @@ if(installBtn){
   installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true});
 }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// Restore the saved WonderLand session on the home page.
+if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_ANON_KEY){
+  const homeAuth=window.supabase.createClient(window.WONDERLAND_SUPABASE_URL,window.WONDERLAND_SUPABASE_ANON_KEY,{
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  const accountLink=document.getElementById('homeAccountLink');
+  async function updateHomeAccount(session){
+    if(!accountLink)return;
+    if(!session){accountLink.textContent='Sign up / Sign in';return;}
+    const {data}=await homeAuth.from('profiles').select('username').eq('id',session.user.id).maybeSingle();
+    accountLink.textContent=data?.username?'@'+data.username:'My account';
+  }
+  homeAuth.auth.getSession().then(({data})=>updateHomeAccount(data.session));
+  homeAuth.auth.onAuthStateChange((_event,session)=>updateHomeAccount(session));
+}
