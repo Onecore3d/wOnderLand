@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#edf2f8"><title>Support — WonderLand</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.support-shell{width:min(calc(100% - 32px),760px);margin:38px auto 70px}
+.support-card{padding:clamp(20px,4vw,34px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.support-card h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1.5px;margin:4px 0 8px}
+.support-alert{margin:18px 0;padding:13px 15px;border-left:3px solid #d5a33b;background:var(--surface-2);font-size:13px;line-height:1.6}
+.support-card textarea{min-height:150px;padding:12px;resize:vertical}
+.support-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.support-actions button{cursor:pointer}
+.support-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
+.support-status{font-size:12px;color:var(--green-dark);min-height:18px}
+</style>
+</head>
+<body class="auth-page">
+<header class="topbar">
+<a class="brand" href="index.html"><span class="brand-symbol">✦</span> wonderland<span class="brand-dot">.</span></a>
+<nav><a href="index.html">Home</a><a href="index.html#starter-games">Games</a><a href="friends.html">Friends</a><a href="shop.html">Moon Shop</a><a href="support.html">Support</a></nav>
+</header>
+<main class="support-shell">
+<section class="support-card">
+<p class="eyebrow">PLAYER HELP</p>
+<h1>Support & appeals</h1>
+<p class="auth-hint">If your account was banned or restricted, you can prepare an appeal below.</p>
+<div class="support-alert"><strong>Email support is not connected yet.</strong><br>There isn't a support email address configured, so this page cannot send your appeal. You can copy the details and keep them ready until an address is added.</div>
+<form id="appealForm" class="auth-form">
+<div class="auth-field"><label for="supportUsername">WonderLand username</label><input id="supportUsername" maxlength="20" placeholder="Your username"></div>
+<div class="auth-field"><label for="supportEmail">Account email</label><input id="supportEmail" type="email" placeholder="Email used for your account"></div>
+<div class="auth-field"><label for="supportReason">What do you need help with?</label><select id="supportReason" required><option value="Ban appeal">My account was banned</option><option value="Restriction appeal">My account was restricted</option><option value="Other support request">Something else</option></select></div>
+<div class="auth-field"><label for="supportMessage">Explain what happened</label><textarea id="supportMessage" required placeholder="Include any details that may help us review your request."></textarea></div>
+<div class="support-actions"><button class="primary-btn" type="submit">Copy appeal details</button><a class="text-btn" href="index.html">Back to WonderLand</a></div>
+<p class="support-status" id="supportStatus" role="status"></p>
+</form>
+<p class="support-note">Please be respectful and never include your password, verification codes, or payment details in an appeal.</p>
+</section>
+</main>
+<script>
+document.getElementById('appealForm').addEventListener('submit',async function(event){
+ event.preventDefault();
+ const username=document.getElementById('supportUsername').value.trim()||'Not provided';
+ const email=document.getElementById('supportEmail').value.trim()||'Not provided';
+ const reason=document.getElementById('supportReason').value;
+ const message=document.getElementById('supportMessage').value.trim();
+ const text='WonderLand Support Request\\n\\nUsername: '+username+'\\nAccount email: '+email+'\\nRequest: '+reason+'\\n\\nDetails:\\n'+message;
+ const status=document.getElementById('supportStatus');
+ try{await navigator.clipboard.writeText(text);status.textContent='Appeal details copied. Email support is not configured yet, so save this text for when a support address is available.'}
+ catch{status.textContent='Clipboard access is unavailable in this browser. You can select and copy your details manually.'}
+});
+</script>
+</body></html>
