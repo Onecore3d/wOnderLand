@@ -51,7 +51,7 @@ document.getElementById('signupForm').addEventListener('submit',async event=>{
   if(!client)return showStatus('Account setup is not connected yet.');
   const form=new FormData(event.currentTarget);
   const username=String(form.get('username')).trim().toLowerCase();
-  const displayName=String(form.get('displayName'));
+  const displayName=String(form.get('displayName'));\n  const password=String(form.get('password'));\n  if(signupPasswordScore(password)<2){signupWarning.hidden=false;return showStatus('Password is too easy, please secure your account');}
   if(!/^[a-z][a-z0-9]{1,18}[a-z]$/.test(username))return showStatus('Username must be 3–20 characters, use English letters and numbers only, and start and end with a letter.');
   if(!/^[A-Za-z0-9]{1,20}$/.test(displayName))return showStatus('Display name must be 1–20 English letters or numbers, with no spaces.');
   const button=event.currentTarget.querySelector('button[type="submit"]');
@@ -107,3 +107,10 @@ if(client){
   refreshSession();
   client.auth.onAuthStateChange((_event,session)=>{if(session)showSignedIn(session.user);});
 }
+
+function signupPasswordScore(p){if(!p)return 0;let score=0;if(p.length>=8)score++;if(p.length>=12)score++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))score++;if(/\\d/.test(p))score++;if(/[^A-Za-z0-9]/.test(p))score++;if(/password|123456|qwerty|wonderland/i.test(p))score=0;return Math.min(4,score)}
+const signupPassword=document.getElementById('signupPassword');
+const signupBar=document.getElementById('signupStrengthBar');
+const signupLabel=document.getElementById('signupStrengthLabel');
+const signupWarning=document.getElementById('signupWeakWarning');
+signupPassword?.addEventListener('input',()=>{const score=signupPasswordScore(signupPassword.value);signupBar.style.width=(score*25)+'%';signupBar.dataset.level=score;signupLabel.textContent='Password strength: '+(signupPassword.value?['Very weak','Weak','Fair','Strong','Very strong'][score]:'not checked');signupWarning.hidden=!signupPassword.value||score>=2});
