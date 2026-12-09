@@ -109,3 +109,21 @@ footer{border-top:1px solid var(--line)}
 .night .text-btn,.night .footer-account-link,.night .auth-back,.night .password-toggle,.night .card-arrow{color:#c3a2ff}
 .night .auth-tab.active{background:#8050c8;box-shadow:0 3px 0 #60399b}
 .night .tic-cell{color:#c3a2ff}
+
+
+/* Animated sunset: the sun sinks, the moon rises, then the night palette settles in. */
+body,.topbar,.hero,.section,.feature-card,.starter-card,.about,footer,.side-menu,.auth-card,.settings-card,.game-panel,.verify-card{
+  transition:background-color .65s ease,color .55s ease,border-color .55s ease,box-shadow .55s ease;
+}
+.theme-toggle{position:relative;isolation:isolate;overflow:hidden;transition:background-color .4s,border-color .4s,transform .25s}
+.theme-toggle:active{transform:scale(.92)}
+.theme-icon{display:block;position:absolute;left:50%;top:50%;font-size:25px;line-height:1;transform-origin:center;transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .45s ease}
+.theme-sun{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+.theme-moon{opacity:0;transform:translate(-50%,42px) rotate(-65deg) scale(.45)}
+.theme-toggle.is-night{background:#24203a;border-color:#554276}
+.theme-toggle.is-night .theme-sun{opacity:0;transform:translate(-50%,45px) rotate(100deg) scale(.35)}
+.theme-toggle.is-night .theme-moon{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1);color:#d5c2ff}
+.theme-toggle.is-night:after{content:"✦";position:absolute;top:5px;right:6px;color:#d5c2ff;font-size:8px;animation:nightTwinkle .9s ease .25s both}
+@keyframes nightTwinkle{0%{opacity:0;transform:scale(.2) rotate(-35deg)}55%{opacity:1;transform:scale(1.5) rotate(20deg)}100%{opacity:.9;transform:scale(1) rotate(0)}}
+body.night{background-color:#111a2b;color:#f2f6ff}
+@media(prefers-reduced-motion:reduce){.theme-icon,body,.topbar,.hero,.section,.feature-card,.starter-card,.about,footer,.side-menu,.auth-card,.settings-card,.game-panel,.verify-card{transition:none!important}.theme-toggle.is-night:after{animation:none}}
