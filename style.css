@@ -240,3 +240,11 @@ footer{min-height:90px}
 .auth-back{display:inline-flex;margin-top:18px;color:var(--strong);font-size:12px;font-weight:800}
 .auth-page.night .auth-bubble{background:linear-gradient(145deg,#c7a6ff,#7652b4);box-shadow:inset -16px -18px 30px #24143e66,0 25px 55px #08051055}
 @media(max-width:760px){.auth-shell{grid-template-columns:1fr;max-width:520px;gap:22px;padding-top:30px}.auth-story{text-align:center;padding:8px 0}.auth-story h1{font-size:44px}.auth-story>p:not(.eyebrow){margin-inline:auto}.auth-bubble{width:100px;height:100px;font-size:44px;margin:20px auto 0}.auth-card{padding:25px}.auth-page footer{justify-content:center}}
+
+
+.auth-field small,.auth-password-note{color:var(--muted);font-size:11px;line-height:1.6}
+.auth-password-note{margin:12px 0 0}
+.signed-in-profile{display:grid;gap:5px;padding:20px;border-radius:16px;background:var(--hero);margin:18px 0}
+.signed-in-profile strong{font:800 24px Manrope;color:var(--strong)}
+.signed-in-profile span{font-size:13px;color:var(--muted)}
+#homeAccountLink{font-weight:800;color:var(--strong)}
