@@ -140,3 +140,6 @@ body.night{background-color:#111a2b;color:#f2f6ff}
 .home-friend-details{display:flex;flex-direction:column;min-width:0}
 .home-friend-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-friend-details small{color:var(--muted,#777)}
+
+/* Guest mode and account-only favourites */
+.guest-notice{margin:18px 0 0;padding:12px 15px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700}.favorite-toggle{margin-top:8px;width:42px;height:38px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:#d39a1a;font-size:23px;font-weight:900;cursor:pointer}.favorite-toggle:disabled{opacity:.45;cursor:not-allowed}.home-favorites{display:flex;flex-wrap:wrap;gap:10px}.favorite-game-link{padding:12px 15px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;color:var(--blue-dark)}
