@@ -146,7 +146,7 @@
         email, password:pass,
         options: {
           data: { username, display_name:displayName },
-          emailRedirectTo: location.origin + '/signup.html?verified=1'
+          emailRedirectTo: location.origin + '/verified.html'
         }
       });
       if (error) throw error;
@@ -195,7 +195,7 @@
     const button = $('resendConfirmation');
     button.disabled = true;
     try {
-      const { error } = await client.auth.resend({ type:'signup', email, options:{ emailRedirectTo:location.origin + '/signup.html?verified=1' } });
+      const { error } = await client.auth.resend({ type:'signup', email, options:{ emailRedirectTo:location.origin + '/verified.html' } });
       if (error) throw error;
       showStatus('If this account still needs confirmation, a new email has been requested. Check Inbox and Spam.', 'success');
     } catch (error) {
