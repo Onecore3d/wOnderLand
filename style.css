@@ -87,3 +87,25 @@ footer{border-top:1px solid var(--line)}
  .cards{grid-template-columns:1fr}
  .feature-card{min-height:0}
 }
+
+/* Purple accent text across both themes */
+:root{--blue:#8b5bd6;--blue-dark:#7542bd}
+.topbar nav a:hover,.side-menu a:hover,.footer-account-link,.text-btn,.auth-story h1 span,.signed-in-profile strong,.auth-back,.password-toggle,.mode-card:hover,.card-arrow{color:#8b5bd6}
+.hero h1 span{color:#8b5bd6}
+.welcome-pill,.eyebrow{color:#7542bd}
+.primary-btn{background:#8b5bd6;border-color:#7542bd;box-shadow:0 4px 0 #7542bd}
+.primary-btn:hover{box-shadow:0 6px 0 #7542bd}
+.primary-btn:active{box-shadow:0 1px 0 #7542bd}
+.auth-tab.active{background:#8b5bd6;box-shadow:0 3px 0 #7542bd}
+.auth-field input:focus{border-color:#8b5bd6;box-shadow:0 0 0 3px #8b5bd822}
+.tic-cell{color:#8b5bd6}
+.mode-card:hover{border-color:#8b5bd6}
+.game-page .tic-cell{color:#8b5bd6}
+.night .hero h1 span{color:#c3a2ff}
+.night .welcome-pill,.night .eyebrow{color:#c3a2ff}
+.night .primary-btn{background:#8050c8;border-color:#60399b;box-shadow:0 4px 0 #60399b}
+.night .primary-btn:hover{box-shadow:0 6px 0 #60399b}
+.night .primary-btn:active{box-shadow:0 1px 0 #60399b}
+.night .text-btn,.night .footer-account-link,.night .auth-back,.night .password-toggle,.night .card-arrow{color:#c3a2ff}
+.night .auth-tab.active{background:#8050c8;box-shadow:0 3px 0 #60399b}
+.night .tic-cell{color:#c3a2ff}
