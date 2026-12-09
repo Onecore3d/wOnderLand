@@ -63,11 +63,39 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
   const accountLink=document.getElementById('homeAccountLink');
+  const homeFriendList=document.getElementById('homeFriendList');
   async function updateHomeAccount(session){
-    if(!accountLink)return;
-    if(!session){accountLink.textContent='Sign up / Sign in';return;}
-    const {data}=await homeAuth.from('profiles').select('username').eq('id',session.user.id).maybeSingle();
-    accountLink.textContent=data?.username?'@'+data.username:'My account';
+    if(accountLink){
+      if(!session) accountLink.textContent='Sign up / Sign in';
+      else {
+        const {data}=await homeAuth.from('profiles').select('username').eq('id',session.user.id).maybeSingle();
+        accountLink.textContent=data?.username?'@'+data.username:'My account';
+      }
+    }
+    if(!homeFriendList)return;
+    homeFriendList.replaceChildren();
+    if(!session){
+      const note=document.createElement('p');note.textContent='Sign in to see your friends and send requests.';
+      const link=document.createElement('a');link.className='text-btn';link.href='signup.html';link.textContent='Sign in / Create account ↗';
+      homeFriendList.append(note,link);return;
+    }
+    const {data:rows,error}=await homeAuth.from('friend_requests').select('sender_id,recipient_id,status').or('sender_id.eq.'+session.user.id+',recipient_id.eq.'+session.user.id);
+    if(error){const note=document.createElement('p');note.textContent='Your friends could not be loaded right now.';homeFriendList.append(note);return;}
+    const accepted=(rows||[]).filter(row=>row.status==='accepted');
+    if(!accepted.length){const note=document.createElement('p');note.textContent='No friends yet. Find players and send your first friend request.';const link=document.createElement('a');link.href='friends.html';link.className='text-btn';link.textContent='Find friends ↗';homeFriendList.append(note,link);return;}
+    const ids=[...new Set(accepted.map(row=>row.sender_id===session.user.id?row.recipient_id:row.sender_id))];
+    const {data:profiles}=await homeAuth.from('profiles').select('id,username,display_name').in('id',ids);
+    const byId=new Map((profiles||[]).map(profile=>[profile.id,profile]));
+    accepted.slice(0,8).forEach(row=>{
+      const id=row.sender_id===session.user.id?row.recipient_id:row.sender_id;
+      const profile=byId.get(id);if(!profile)return;
+      const item=document.createElement('div');item.className='home-friend-item';
+      const avatar=document.createElement('span');avatar.className='home-friend-avatar';avatar.textContent=(profile.display_name||profile.username||'?').slice(0,1).toUpperCase();
+      const name=document.createElement('span');name.className='home-friend-name';name.textContent=profile.display_name||profile.username;
+      const username=document.createElement('small');username.textContent='@'+profile.username;
+      const details=document.createElement('span');details.className='home-friend-details';details.append(name,username);
+      item.append(avatar,details);homeFriendList.append(item);
+    });
   }
   homeAuth.auth.getSession().then(({data})=>updateHomeAccount(data.session));
   homeAuth.auth.onAuthStateChange((_event,session)=>updateHomeAccount(session));
