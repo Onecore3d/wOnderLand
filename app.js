@@ -16,13 +16,22 @@ function setTheme(isNight){
   }
 }
 function updateTheme(){
+  const savedTheme=localStorage.getItem('wonderland-theme');
+  if(savedTheme==='day'||savedTheme==='night'){
+    setTheme(savedTheme==='night');
+    return;
+  }
   const hour=new Date().getHours();
   setTheme(hour>=19||hour<7);
 }
 updateTheme();
 setInterval(updateTheme,60_000);
-// Let visitors preview either palette; the automatic local-time theme resumes on reload.
-themeToggle?.addEventListener('click',()=>setTheme(!document.body.classList.contains('night')));
+// Visitors can choose a theme; their choice is remembered on this device.
+themeToggle?.addEventListener('click',()=>{
+  const nextNight=!document.body.classList.contains('night');
+  localStorage.setItem('wonderland-theme',nextNight?'night':'day');
+  setTheme(nextNight);
+});
 
 // Cloudflare Pages adds the visitor's country code from the request IP.
 // Only a country code is returned; no GPS or precise location is collected.
