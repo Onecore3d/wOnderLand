@@ -44,8 +44,10 @@
   if(data.session){
    title.textContent="You're verified!";
    message.textContent="Your email address is confirmed and your WonderLand account is ready. Welcome to the adventure!";
-   status.textContent="Email verification successful.";
+   status.textContent="Email verification successful. Your 50 Moon reward is being added to your wallet.";
    status.dataset.kind="success";
+   const {data:wallet}=await client.from('player_wallets').select('moons,verification_reward_claimed').eq('user_id',data.session.user.id).maybeSingle();
+   if(wallet?.verification_reward_claimed){ message.textContent="Your email is confirmed. 50 Moons have been added to your WonderLand wallet. Your adventure is ready!"; status.textContent="Reward claimed · Wallet balance: "+wallet.moons+" Moons."; }
    link.href="index.html";
   }else{
    title.textContent="Verification link needed";
