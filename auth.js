@@ -31,6 +31,8 @@ signupTab.addEventListener('click',()=>selectTab('signup'));
 signinTab.addEventListener('click',()=>selectTab('signin'));
 
 async function showSignedIn(user){
+  const next=new URLSearchParams(location.search).get('next');
+  if(next){try{const target=new URL(next,location.origin);if(target.origin===location.origin){location.replace(target.href);return;}}catch{}}
   const {data}=await client.from('profiles').select('username,display_name').eq('id',user.id).maybeSingle();
   signupPanel.hidden=true;signinPanel.hidden=true;
   document.getElementById('authTabs').hidden=true;
@@ -66,7 +68,7 @@ document.getElementById('signupForm').addEventListener('submit',async event=>{
     const {data,error}=await client.auth.signUp({
       email:String(form.get('email')).trim(),
       password:String(form.get('password')),
-      options:{data:{username,display_name:displayName},emailRedirectTo:location.origin+'/signup.html?verified=1'}
+      options:{data:{username,display_name:displayName},emailRedirectTo:location.origin+'/signup.html?verified=1'+(new URLSearchParams(location.search).get('next')?'&next='+encodeURIComponent(new URLSearchParams(location.search).get('next')):'')}
     });
     if(error)throw error;
     if(data.session)await showSignedIn(data.user);
