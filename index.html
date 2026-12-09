@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="WonderLand — a world of games, creativity and discovery.">
+  <title>WonderLand — Play Beyond</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="WonderLand home"><span class="brand-mark">☀️</span> W<span class="moon">☾</span>nderLand</a>
+    <nav><a href="#discover">Discover</a><a href="#about">About</a></nav>
+    <button class="btn btn-small" id="installBtn" hidden>Install app</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="stars" aria-hidden="true">✦　　·　　 ✧　　　·　✦</div>
+      <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+      <h1>Welcome to<br><span>WonderLand</span></h1>
+      <p class="hero-copy">A universe for players, creators and curious minds.<br>Find your next favorite world.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#discover">Explore WonderLand <span>↗</span></a>
+        <button class="btn btn-ghost" id="learnBtn">What's inside?</button>
+      </div>
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    </section>
+    <section class="section" id="discover">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORE THE UNIVERSE</p><h2>Choose your adventure</h2></div>
+        <span class="section-note">A world of possibilities</span>
+      </div>
+      <div class="cards">
+        <article class="feature-card card-purple"><div class="card-icon">🎮</div><p class="card-kicker">PLAY</p><h3>Game worlds</h3><p>Discover experiences, challenge yourself and find new favorites.</p><span class="card-symbol">✦</span></article>
+        <article class="feature-card card-blue"><div class="card-icon">🛠️</div><p class="card-kicker">CREATE</p><h3>Build something</h3><p>Dream up ideas, make things and share your creativity.</p><span class="card-symbol">✧</span></article>
+        <article class="feature-card card-pink"><div class="card-icon">🌙</div><p class="card-kicker">CONNECT</p><h3>Find your people</h3><p>A welcoming place for curious minds and friendly players.</p><span class="card-symbol">☼</span></article>
+      </div>
+    </section>
+    <section class="about" id="about">
+      <div class="about-icon">☀️　🌙</div>
+      <div><p class="eyebrow">A LITTLE BIT OF MAGIC</p><h2>Made for imagination.</h2><p>WonderLand is just getting started. This is the first portal — more worlds and features can be added as the community grows.</p></div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#">☀️ W☾nderLand</a><span>Explore more. Imagine more.</span><span>© <span id="year"></span> WonderLand</span></footer>
+  <dialog id="infoDialog"><div class="dialog-inner"><button class="close" id="closeDialog" aria-label="Close">×</button><p class="eyebrow">WELCOME, EXPLORER</p><h2>Your adventure is only beginning.</h2><p>This starter site is a public-facing home for WonderLand. Game listings, real accounts and community features can be connected in future updates.</p><button class="btn" id="okDialog">Let's go</button></div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
