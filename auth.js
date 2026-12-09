@@ -17,6 +17,16 @@ function selectTab(tab){
   signupTab.setAttribute('aria-selected',String(signup));signinTab.setAttribute('aria-selected',String(!signup));
   statusBox.classList.remove('show');statusBox.textContent='';
 }
+
+document.querySelectorAll('[data-password-toggle]').forEach(toggle=>{
+  toggle.addEventListener('click',()=>{
+    const field=document.getElementById(toggle.dataset.passwordToggle);
+    const visible=field.type==='password';
+    field.type=visible?'text':'password';
+    toggle.textContent=visible?'Hide':'Show';
+    toggle.setAttribute('aria-pressed',String(visible));
+  });
+});
 signupTab.addEventListener('click',()=>selectTab('signup'));
 signinTab.addEventListener('click',()=>selectTab('signin'));
 
@@ -41,9 +51,9 @@ document.getElementById('signupForm').addEventListener('submit',async event=>{
   if(!client)return showStatus('Account setup is not connected yet.');
   const form=new FormData(event.currentTarget);
   const username=String(form.get('username')).trim().toLowerCase();
-  const displayName=String(form.get('displayName')).trim();
+  const displayName=String(form.get('displayName'));
   if(!/^[a-z][a-z0-9]{1,18}[a-z]$/.test(username))return showStatus('Username must be 3–20 characters, use English letters and numbers only, and start and end with a letter.');
-  if(!/^[A-Za-z0-9]{1,20}$/.test(displayName))return showStatus('Display name can use English letters and numbers only (up to 20 characters).');
+  if(!/^[A-Za-z0-9]{1,20}$/.test(displayName))return showStatus('Display name must be 1–20 English letters or numbers, with no spaces.');
   const button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;button.textContent='Checking username…';
   try{
