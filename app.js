@@ -67,6 +67,7 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
   const homeFriendList=document.getElementById('homeFriendList');
   const guestMode=localStorage.getItem('wonderland-guest-mode')==='1';
   async function updateHomeAccount(session){
+    wonderlandAccountId=session?.user?.id||null;
     if(accountLink){
       if(!session) accountLink.textContent=guestMode?'Guest mode · Sign in':'Sign up / Sign in';
       else {
@@ -74,6 +75,7 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
         accountLink.textContent=data?.username?'@'+data.username:'My account';
       }
     }
+    refreshFavoriteUI();
     if(!homeFriendList)return;
     homeFriendList.replaceChildren();
     if(!session){
@@ -103,6 +105,9 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
   homeAuth.auth.onAuthStateChange((_event,session)=>updateHomeAccount(session));
 }
 
+let wonderlandAccountId=null;
+function savedFavoriteIds(){return wonderlandAccountId?JSON.parse(localStorage.getItem('wonderland-favorites-'+wonderlandAccountId)||'[]'):[]}
+function refreshFavoriteUI(){document.querySelectorAll('[data-favorite-game]').forEach(button=>{button.disabled=!wonderlandAccountId;const active=savedFavoriteIds().includes(button.dataset.favoriteGame);button.textContent=active?'★':'☆';button.title=wonderlandAccountId?(active?'Remove favourite':'Add to favourites'):'Sign in to save favourites';});const panel=document.getElementById('homeFavorites');if(!panel)return;panel.replaceChildren();if(!wonderlandAccountId){const p=document.createElement('p');p.textContent='Sign in to save and see your favourite games.';panel.append(p);return;}const ids=savedFavoriteIds();if(!ids.length){const p=document.createElement('p');p.textContent='No favourites yet. Tap the star on a game to save it here.';panel.append(p);return;}ids.forEach(id=>{const game=allGames.find(item=>item[3]===id);if(!game)return;const link=document.createElement('a');link.className='favorite-game-link';link.href='game.html?game='+encodeURIComponent(id);link.textContent=game[1]+' '+game[0]+' →';panel.append(link);});}
 const starterGames=[
 ['Tic Tac Toe','⭕','A quick classic. Take turns making a line of three.','tic'],
 ['Board Games','🎲','A home for timeless tabletop games and friendly matches.','board'],
@@ -136,7 +141,8 @@ if(guestModeBtn){guestModeBtn.addEventListener('click',()=>{localStorage.setItem
 const guestNotice=document.getElementById('guestModeNotice');
 if(guestNotice&&localStorage.getItem('wonderland-guest-mode')==='1')guestNotice.hidden=false;
 const gameGrid=document.getElementById('starterGameGrid');
-if(gameGrid)allGames.forEach(([name,emoji,description,id],i)=>{const card=document.createElement('article');card.className='starter-card';const art=document.createElement('div');art.className='starter-art';art.setAttribute('aria-hidden','true');art.textContent=emoji;const body=document.createElement('div');body.className='starter-card-body';const title=document.createElement('h3');title.textContent=name;const desc=document.createElement('p');desc.textContent=description;const play=document.createElement('a');play.className='primary-btn starter-play';play.href='game.html?game='+encodeURIComponent(id);play.textContent='Play';body.append(title,desc,play);card.append(art,body);gameGrid.append(card)});
+if(gameGrid)allGames.forEach(([name,emoji,description,id])=>{const card=document.createElement('article');card.className='starter-card';const art=document.createElement('div');art.className='starter-art';art.setAttribute('aria-hidden','true');art.textContent=emoji;const body=document.createElement('div');body.className='starter-card-body';const title=document.createElement('h3');title.textContent=name;const desc=document.createElement('p');desc.textContent=description;const play=document.createElement('a');play.className='primary-btn starter-play';play.href='game.html?game='+encodeURIComponent(id);play.textContent='Play';const fav=document.createElement('button');fav.className='favorite-toggle';fav.type='button';fav.dataset.favoriteGame=id;fav.disabled=true;fav.textContent='☆';fav.addEventListener('click',()=>{if(!wonderlandAccountId){location.href='signup.html';return;}const ids=savedFavoriteIds(),next=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];localStorage.setItem('wonderland-favorites-'+wonderlandAccountId,JSON.stringify(next));refreshFavoriteUI();});body.append(title,desc,play,fav);card.append(art,body);gameGrid.append(card)});
+refreshFavoriteUI();
 const menu=document.getElementById('sideMenu'),scrim=document.getElementById('menuScrim'),menuButton=document.getElementById('menuButton');
 function closeSideMenu(){menu?.classList.remove('open');scrim?.classList.remove('open');menu?.setAttribute('aria-hidden','true');menuButton?.setAttribute('aria-expanded','false')}
 menuButton?.addEventListener('click',()=>{menu.classList.add('open');scrim.classList.add('open');menu.setAttribute('aria-hidden','false');menuButton.setAttribute('aria-expanded','true')});
