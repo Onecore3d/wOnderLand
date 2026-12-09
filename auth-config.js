@@ -1,4 +1,4 @@
-// Paste your Supabase project's Project URL and publishable/anon key here.
-// These are public client-side values. NEVER put a service_role or secret key in this file.
-window.WONDERLAND_SUPABASE_URL = '';
-window.WONDERLAND_SUPABASE_ANON_KEY = '';
+// Public client-side Supabase configuration for WonderLand.
+// This publishable key is intended for browser use. Never put a service_role or secret key here.
+window.WONDERLAND_SUPABASE_URL = 'https://rafvvcjzfiptedrgwxjo.supabase.co';
+window.WONDERLAND_SUPABASE_ANON_KEY = 'sb_publishable_nefxVAX4d3RfwwDWjo5HhA_2mzjI3eo';
