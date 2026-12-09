@@ -3,7 +3,9 @@
   const $ = id => document.getElementById(id);
   const tabs = $('authTabs'), signupPanel = $('signupPanel'), signinPanel = $('signinPanel');
   const signedInPanel = $('signedInPanel'), statusBox = $('authStatus');
-  let pendingEmail = '';
+  let captchaToken = '';
+  window.wonderlandTurnstileSuccess = token => { captchaToken = token; };
+  window.wonderlandTurnstileExpired = () => { captchaToken = ''; };
   const showStatus = (message, kind='info') => {
     statusBox.textContent = message;
     statusBox.dataset.kind = kind;
@@ -67,9 +69,9 @@
     if (/over_email_send_rate_limit|email rate limit|too many requests/i.test(msg + ' ' + code))
       return 'Email service limit reached. Wait a little before requesting another email. Check your inbox and spam folder first.';
     if (/invalid login credentials/i.test(msg))
-      return 'Those sign-in details were not accepted. Check your email and password. If you just registered, verify your email first.';
+      return 'Those sign-in details were not accepted. Check your email and password.';
     if (/email not confirmed/i.test(msg))
-      return 'Please verify your email first. Open the confirmation link we sent you, then sign in.';
+      return 'This account still requires email confirmation. Check your inbox or contact support.';
     if (/user already registered/i.test(msg))
       return 'An account with this email already exists. Switch to Sign in, or use Forgot your password.';
     if (/password should be at least/i.test(msg))
@@ -127,6 +129,7 @@
     const displayName = String(form.get('displayName') || '').trim();
     const email = String(form.get('email') || '').trim().toLowerCase();
     const pass = String(form.get('password') || '');
+    if (!captchaToken) return showStatus('Complete the Cloudflare security check before creating your account.', 'error');
     if (!/^[a-z][a-z0-9]{1,18}[a-z]$/.test(username))
       return showStatus('Username must be 3–20 letters/numbers, start with a letter and end with a letter.', 'error');
     if (!/^[A-Za-z0-9]{1,20}$/.test(displayName))
@@ -146,20 +149,20 @@
         email, password:pass,
         options: {
           data: { username, display_name:displayName },
-          emailRedirectTo: location.origin + '/verified.html'
+          captchaToken
         }
       });
       if (error) throw error;
       if (data.session && data.user) {
         await showSignedIn(data.user);
       } else {
-        pendingEmail = email;
-        showStatus('Account created! You can play Tic Tac Toe against the bot as a guest right now. Verify your email when you can to unlock online matches and claim 50 Moons. Check your inbox and spam folder for the confirmation link.', 'success');
-        $('resendConfirmation').hidden = false;
+        showStatus('Your account was created, but email confirmation is still enabled in the Supabase project. Turn off Confirm email in Authentication settings to let players sign in immediately. Your 50 Moon welcome reward is already assigned to the new account.', 'success');
       }
     } catch (error) {
       showStatus(safeError(error), 'error');
     } finally {
+      captchaToken = '';
+      if (window.turnstile) window.turnstile.reset();
       button.disabled = false;
       button.textContent = 'Create player account ↗';
     }
@@ -188,22 +191,6 @@
     }
   });
 
-  $('resendConfirmation').addEventListener('click', async () => {
-    if (!client) return showStatus('Account service is unavailable.', 'error');
-    const email = pendingEmail || $('signupEmail').value.trim().toLowerCase() || $('signinEmail').value.trim().toLowerCase();
-    if (!email) return showStatus('Enter your registration email first.', 'error');
-    const button = $('resendConfirmation');
-    button.disabled = true;
-    try {
-      const { error } = await client.auth.resend({ type:'signup', email, options:{ emailRedirectTo:location.origin + '/verified.html' } });
-      if (error) throw error;
-      showStatus('If this account still needs confirmation, a new email has been requested. Check Inbox and Spam.', 'success');
-    } catch (error) {
-      showStatus(safeError(error), 'error');
-    } finally {
-      button.disabled = false;
-    }
-  });
 
   $('signOutButton').addEventListener('click', async () => {
     if (!client) return;
@@ -228,8 +215,6 @@
     }
   });
 
-  if (new URLSearchParams(location.search).get('verified') === '1')
-    showStatus('Email confirmed. You can now sign in with your email and password.', 'success');
   if (new URLSearchParams(location.search).has('error_description')) {
     const reason = new URLSearchParams(location.search).get('error_description');
     showStatus(decodeURIComponent(reason.replace(/\+/g,' ')), 'error');
