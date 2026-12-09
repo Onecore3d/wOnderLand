@@ -1,0 +1,10 @@
+const dialog=document.getElementById('infoDialog');
+document.getElementById('learnBtn').addEventListener('click',()=>dialog.showModal());
+document.getElementById('closeDialog').addEventListener('click',()=>dialog.close());
+document.getElementById('okDialog').addEventListener('click',()=>dialog.close());
+document.getElementById('year').textContent=new Date().getFullYear();
+let installPrompt;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn.hidden=false});
+installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
