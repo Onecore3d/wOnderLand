@@ -127,3 +127,16 @@ body,.topbar,.hero,.section,.feature-card,.starter-card,.about,footer,.side-menu
 @keyframes nightTwinkle{0%{opacity:0;transform:scale(.2) rotate(-35deg)}55%{opacity:1;transform:scale(1.5) rotate(20deg)}100%{opacity:.9;transform:scale(1) rotate(0)}}
 body.night{background-color:#111a2b;color:#f2f6ff}
 @media(prefers-reduced-motion:reduce){.theme-icon,body,.topbar,.hero,.section,.feature-card,.starter-card,.about,footer,.side-menu,.auth-card,.settings-card,.game-panel,.verify-card{transition:none!important}.theme-toggle.is-night:after{animation:none}}
+
+
+/* Home friends preview */
+.home-friends-card{background:var(--card,rgba(255,255,255,.72));border:1px solid var(--line,rgba(80,60,120,.12));border-radius:22px;padding:20px;box-shadow:0 12px 32px rgba(30,20,60,.06)}
+.home-friends-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.home-friends-heading a{font-size:.9rem;font-weight:700}
+.home-friend-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.home-friend-list>p{margin:0;color:var(--muted,#777)}
+.home-friend-item{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 12px;border:1px solid var(--line,rgba(80,60,120,.1));border-radius:14px;background:rgba(255,255,255,.38)}
+.home-friend-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:rgba(135,104,220,.16);font-weight:800}
+.home-friend-details{display:flex;flex-direction:column;min-width:0}
+.home-friend-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-friend-details small{color:var(--muted,#777)}
