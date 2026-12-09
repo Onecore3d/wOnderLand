@@ -6,7 +6,7 @@
 <div class="auth-tabs" id="authTabs" role="tablist"><button class="auth-tab active" id="signupTab" type="button" role="tab" aria-selected="true">Create account</button><button class="auth-tab" id="signinTab" type="button" role="tab" aria-selected="false">Sign in</button></div>
 <div id="signupPanel"><h2>Create your account</h2><p class="auth-hint">Choose a unique username and your display name.</p>
 <form class="auth-form" id="signupForm">
-<div class="auth-field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required placeholder="Unique username"><small>3–20 characters: English letters, numbers or _</small></div>
+<div class="auth-field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z][A-Za-z0-9]{1,18}[A-Za-z]" required placeholder="Unique username"><small>3–20 characters. English letters and numbers only; must start and end with a letter.</small></div>
 <div class="auth-field"><label for="displayName">Display name</label><input id="displayName" name="displayName" autocomplete="nickname" minlength="1" maxlength="20" pattern="[A-Za-z0-9]{1,20}" required placeholder="How others see you"><small>English letters and numbers only.</small></div>
 <div class="auth-field"><label for="signupEmail">Email address</label><input id="signupEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
 <div class="auth-field"><label for="signupPassword">Password</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
