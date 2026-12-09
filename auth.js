@@ -154,7 +154,7 @@
         await showSignedIn(data.user);
       } else {
         pendingEmail = email;
-        showStatus('Account created! Check ' + email + ' for the confirmation email. Open its link before signing in. Check Spam/Junk too. Do not keep pressing Create account — the email service has a sending limit.', 'success');
+        showStatus('Account created! You can play Tic Tac Toe against the bot as a guest right now. Verify your email when you can to unlock online matches and claim 50 Moons. Check your inbox and spam folder for the confirmation link.', 'success');
         $('resendConfirmation').hidden = false;
       }
     } catch (error) {
