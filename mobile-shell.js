@@ -1,5 +1,6 @@
 (()=>{if(document.getElementById('wl-mobile-dock'))return;
 const links=[{id:'home',label:'Home',href:'index.html',icon:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},{id:'games',label:'Games',href:'index.html#starter-games',icon:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 12h4m-2-2v4m6-2h.01M18 12h.01"/>'},{id:'avatar',label:'Avatar',href:'signup.html',icon:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'},{id:'friends',label:'Friends',href:'friends.html',icon:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'}];
+links.push({id:'social',label:'Social',href:'social.html',icon:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 17h8"/>'});
 const path=location.pathname.split('/').pop()||'index.html';const active=path==='index.html'?'home':path==='friends.html'?'friends':path==='signup.html'?'avatar':path==='game.html'?'games':'more';
 const svg=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const dock=document.createElement('nav');dock.id='wl-mobile-dock';dock.className='wl-dock';dock.setAttribute('aria-label','Main navigation');
