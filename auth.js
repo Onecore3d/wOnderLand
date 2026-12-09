@@ -3,9 +3,6 @@
   const $ = id => document.getElementById(id);
   const tabs = $('authTabs'), signupPanel = $('signupPanel'), signinPanel = $('signinPanel');
   const signedInPanel = $('signedInPanel'), statusBox = $('authStatus');
-  let captchaToken = '';
-  window.wonderlandTurnstileSuccess = token => { captchaToken = token; };
-  window.wonderlandTurnstileExpired = () => { captchaToken = ''; };
   const showStatus = (message, kind='info') => {
     statusBox.textContent = message;
     statusBox.dataset.kind = kind;
@@ -129,18 +126,14 @@
     const button = event.currentTarget.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = 'Creating account…';
-    let captchaSubmitted = false;
     try {
       const { data: existing, error: lookupError } = await client.from('profiles').select('id').eq('username', username).maybeSingle();
       if (lookupError) throw lookupError;
       if (existing) throw new Error('That username is already taken. Choose another one.');
-      if (!captchaToken) throw new Error('Complete the Cloudflare security check before creating your account.');
-      captchaSubmitted = true;
       const { data, error } = await client.auth.signUp({
         email, password:pass,
         options: {
-          data: { username, display_name:displayName },
-          captchaToken
+          data: { username, display_name:displayName }
         }
       });
       if (error) throw error;
@@ -152,10 +145,6 @@
     } catch (error) {
       showStatus(safeError(error), 'error');
     } finally {
-      if (captchaSubmitted) {
-        captchaToken = '';
-        if (window.turnstile) window.turnstile.reset();
-      }
       button.disabled = false;
       button.textContent = 'Create player account ↗';
     }
