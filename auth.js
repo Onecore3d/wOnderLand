@@ -82,31 +82,20 @@
   };
 
   let redirecting = false;
-  async function showSignedIn(user) {
+  function showSignedIn(user) {
     if (!user || redirecting) return;
+    let destination = new URL('/index.html', location.origin);
     const next = new URLSearchParams(location.search).get('next');
     if (next) {
       try {
         const target = new URL(next, location.origin);
-        if (target.origin === location.origin) {
-          redirecting = true;
-          location.replace(target.href);
-          return;
+        if (target.origin === location.origin && !/\/(signup|signin)(\.html)?$/i.test(target.pathname)) {
+          destination = target;
         }
       } catch {}
     }
-    let profile = null;
-    try {
-      const { data } = await client.from('profiles').select('username,display_name').eq('id', user.id).maybeSingle();
-      profile = data;
-    } catch {}
-    signupPanel.hidden = true;
-    signinPanel.hidden = true;
-    tabs.hidden = true;
-    signedInPanel.hidden = false;
-    $('signedInName').textContent = profile?.display_name || profile?.username || 'Explorer';
-    $('signedInUsername').textContent = profile?.username ? '@' + profile.username : '';
-    showStatus('You are signed in. Your session will be remembered on this device.', 'success');
+    redirecting = true;
+    location.replace(destination.href);
   }
 
   if (!client) {
@@ -129,7 +118,6 @@
     const displayName = String(form.get('displayName') || '').trim();
     const email = String(form.get('email') || '').trim().toLowerCase();
     const pass = String(form.get('password') || '');
-    if (!captchaToken) return showStatus('Complete the Cloudflare security check before creating your account.', 'error');
     if (!/^[a-z][a-z0-9]{1,18}[a-z]$/.test(username))
       return showStatus('Username must be 3–20 letters/numbers, start with a letter and end with a letter.', 'error');
     if (!/^[A-Za-z0-9]{1,20}$/.test(displayName))
@@ -141,10 +129,13 @@
     const button = event.currentTarget.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = 'Creating account…';
+    let captchaSubmitted = false;
     try {
       const { data: existing, error: lookupError } = await client.from('profiles').select('id').eq('username', username).maybeSingle();
       if (lookupError) throw lookupError;
       if (existing) throw new Error('That username is already taken. Choose another one.');
+      if (!captchaToken) throw new Error('Complete the Cloudflare security check before creating your account.');
+      captchaSubmitted = true;
       const { data, error } = await client.auth.signUp({
         email, password:pass,
         options: {
@@ -161,8 +152,10 @@
     } catch (error) {
       showStatus(safeError(error), 'error');
     } finally {
-      captchaToken = '';
-      if (window.turnstile) window.turnstile.reset();
+      if (captchaSubmitted) {
+        captchaToken = '';
+        if (window.turnstile) window.turnstile.reset();
+      }
       button.disabled = false;
       button.textContent = 'Create player account ↗';
     }
