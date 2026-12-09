@@ -63,3 +63,35 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
   homeAuth.auth.getSession().then(({data})=>updateHomeAccount(data.session));
   homeAuth.auth.onAuthStateChange((_event,session)=>updateHomeAccount(session));
 }
+
+const starterGames=[
+['Tic Tac Toe','⭕','A quick classic. Take turns making a line of three.','tic'],
+['Board Games','🎲','A home for timeless tabletop games and friendly matches.','board'],
+['Tarot Cards','🃏','Explore symbolic cards and thoughtful readings.','tarot'],
+['Memory Match','🧠','Flip cards and find matching pairs.','memory'],
+['Rock Paper Scissors','✊','A fast best-of-three challenge.','rps'],
+['Snake','🐍','Guide the snake, collect points and avoid yourself.','snake'],
+['Minesweeper','💣','Use clues to uncover safe squares.','mines'],
+['2048','🔢','Slide tiles and combine numbers to reach 2048.','2048'],
+['Checkers','♟️','Jump your way across the board.','checkers'],
+['Chess','♞','Plan ahead in the classic strategy game.','chess'],
+['Connect Four','🔴','Connect four pieces before your opponent.','connect4'],
+['Hangman','🔤','Guess the hidden word before the drawing is complete.','hangman'],
+['Word Search','🔎','Find hidden words in a letter grid.','wordsearch'],
+['Sudoku','9️⃣','Fill every row, column and box with the numbers 1–9.','sudoku'],
+['Battleship','🚢','Try to locate the fleet hidden on the grid.','battleship'],
+['Dots and Boxes','🔲','Draw lines and complete more boxes than your rival.','dots'],
+['Ludo','🎯','Race your tokens around the board.','ludo'],
+['Backgammon','🎲','Move your checkers and bear them off first.','backgammon'],
+['Four Corners','🟦','A quick choice-and-chance party game.','corners'],
+['Trivia Quiz','💡','Test your knowledge across fun categories.','trivia'],
+['Coin Flip','🪙','Call heads or tails and test your luck.','coin'],
+['Dice Roller','🎲','Roll virtual dice for your next tabletop game.','dice'],
+['Tarot Journal','🌙','Save notes about your card pulls and reflections.','tarotjournal']
+];
+const gameGrid=document.getElementById('starterGameGrid');
+if(gameGrid)starterGames.forEach(([name,emoji,description,id],i)=>{const card=document.createElement('article');card.className='starter-card';const art=document.createElement('div');art.className='starter-art';art.setAttribute('aria-hidden','true');art.textContent=emoji;const body=document.createElement('div');body.className='starter-card-body';const title=document.createElement('h3');title.textContent=name;const desc=document.createElement('p');desc.textContent=description;const play=document.createElement('a');play.className='primary-btn starter-play';play.href='game.html?game='+encodeURIComponent(id);play.textContent='Play';body.append(title,desc,play);card.append(art,body);gameGrid.append(card)});
+const menu=document.getElementById('sideMenu'),scrim=document.getElementById('menuScrim'),menuButton=document.getElementById('menuButton');
+function closeSideMenu(){menu?.classList.remove('open');scrim?.classList.remove('open');menu?.setAttribute('aria-hidden','true');menuButton?.setAttribute('aria-expanded','false')}
+menuButton?.addEventListener('click',()=>{menu.classList.add('open');scrim.classList.add('open');menu.setAttribute('aria-hidden','false');menuButton.setAttribute('aria-expanded','true')});
+document.getElementById('closeMenu')?.addEventListener('click',closeSideMenu);scrim?.addEventListener('click',closeSideMenu);menu?.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeSideMenu));
