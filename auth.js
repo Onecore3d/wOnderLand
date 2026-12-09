@@ -42,7 +42,7 @@ document.getElementById('signupForm').addEventListener('submit',async event=>{
   const form=new FormData(event.currentTarget);
   const username=String(form.get('username')).trim().toLowerCase();
   const displayName=String(form.get('displayName')).trim();
-  if(!/^[a-z0-9_]{3,20}$/.test(username))return showStatus('Username must be 3–20 characters: English letters, numbers or underscores.');
+  if(!/^[a-z][a-z0-9]{1,18}[a-z]$/.test(username))return showStatus('Username must be 3–20 characters, use English letters and numbers only, and start and end with a letter.');
   if(!/^[A-Za-z0-9]{1,20}$/.test(displayName))return showStatus('Display name can use English letters and numbers only (up to 20 characters).');
   const button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;button.textContent='Checking username…';
