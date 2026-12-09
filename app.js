@@ -1,7 +1,7 @@
 const dialog=document.getElementById('infoDialog');
-document.getElementById('learnBtn').addEventListener('click',()=>dialog.showModal());
-document.getElementById('closeDialog').addEventListener('click',()=>dialog.close());
-document.getElementById('okDialog').addEventListener('click',()=>dialog.close());
+document.getElementById('learnBtn')?.addEventListener('click',()=>dialog?.showModal());
+document.getElementById('closeDialog')?.addEventListener('click',()=>dialog?.close());
+document.getElementById('okDialog')?.addEventListener('click',()=>dialog?.close());
 document.getElementById('year').textContent=new Date().getFullYear();
 
 // Use the visitor's device clock, not the server's clock, to choose the palette.
@@ -27,7 +27,8 @@ function updateTheme(){
 updateTheme();
 setInterval(updateTheme,60_000);
 // Visitors can choose a theme; their choice is remembered on this device.
-themeToggle?.addEventListener('click',()=>{
+themeToggle?.addEventListener('click',event=>{
+  event.preventDefault();
   const nextNight=!document.body.classList.contains('night');
   localStorage.setItem('wonderland-theme',nextNight?'night':'day');
   setTheme(nextNight);
@@ -64,9 +65,10 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
   });
   const accountLink=document.getElementById('homeAccountLink');
   const homeFriendList=document.getElementById('homeFriendList');
+  const guestMode=localStorage.getItem('wonderland-guest-mode')==='1';
   async function updateHomeAccount(session){
     if(accountLink){
-      if(!session) accountLink.textContent='Sign up / Sign in';
+      if(!session) accountLink.textContent=guestMode?'Guest mode · Sign in':'Sign up / Sign in';
       else {
         const {data}=await homeAuth.from('profiles').select('username').eq('id',session.user.id).maybeSingle();
         accountLink.textContent=data?.username?'@'+data.username:'My account';
@@ -75,7 +77,7 @@ if(window.supabase&&window.WONDERLAND_SUPABASE_URL&&window.WONDERLAND_SUPABASE_A
     if(!homeFriendList)return;
     homeFriendList.replaceChildren();
     if(!session){
-      const note=document.createElement('p');note.textContent='Sign in to see your friends and send requests.';
+      const note=document.createElement('p');note.textContent=guestMode?'You are playing as a guest. Create an account to add friends, save favourites and use the Moon Shop.':'Sign in to see your friends and send requests.';
       const link=document.createElement('a');link.className='text-btn';link.href='signup.html';link.textContent='Sign in / Create account ↗';
       homeFriendList.append(note,link);return;
     }
@@ -129,6 +131,10 @@ const starterGames=[
 
 const extraGames=[["Word Ladder","🪜","Change one letter at a time.","wordladder"],["Typing Sprint","⌨️","Race the clock with a typing challenge.","typing"],["Number Rush","🔢","Solve quick number puzzles.","numberrush"],["Pattern Puzzle","🧩","Complete the sequence.","pattern"],["Color Match","🎨","Match colors quickly.","colormatch"],["Reaction Test","⚡","Test your reaction speed.","reaction"],["Simon Says","🟢","Repeat the growing sequence.","simon"],["Daily Riddle","❓","Crack a brain teaser.","riddle"],["Word Scramble","🔠","Unscramble hidden words.","scramble"],["Anagram Arena","🔡","Build words from letters.","anagram"],["Math Dash","➗","Race through mental maths.","mathdash"],["Quick Quiz","🧠","Answer rapid-fire questions.","quickquiz"],["Geography Quiz","🌍","Explore countries and places.","geography"],["Flag Match","🏳️","Match flags to countries.","flags"],["Capital Cities","🏙️","Name world capitals.","capitals"],["Science Quiz","🔬","Test your science knowledge.","science"],["History Quiz","🏛️","Travel through history.","history"],["Music Trivia","🎵","Challenge music knowledge.","musictrivia"],["Movie Trivia","🎬","How well do you know films?","movietrivia"],["Animal Quiz","🐾","Identify animals from clues.","animalquiz"],["Emoji Guess","😎","Decode emoji phrases.","emojiguess"],["Word of the Day","📖","Guess a new word.","wordday"],["Crossword Mini","📰","Solve a mini crossword.","crossword"],["Nonogram","⬛","Reveal a picture with number clues.","nonogram"],["Kakuro","➕","Fill the grid with sums.","kakuro"],["Tower Builder","🏗️","Stack blocks as high as possible.","tower"],["Brick Breaker","🧱","Clear bricks with a bouncing ball.","brickbreaker"],["Pong","🏓","A retro paddle challenge.","pong"],["Flappy Flight","🐤","Fly through gaps.","flappy"],["Asteroid Dodger","☄️","Dodge space rocks.","asteroids"],["Space Invaders","👾","Defend against waves of invaders.","invaders"],["Maze Runner","🌀","Find the exit.","maze"],["Platform Jump","🦘","Jump between platforms.","platform"],["Endless Runner","🏃","Run, dodge and collect points.","runner"],["Parking Puzzle","🚗","Clear the exit route.","parking"],["Pipe Connect","🚰","Connect pipes to guide the flow.","pipes"],["Light Up","💡","Complete the circuit.","lightup"],["Jigsaw Puzzle","🧩","Put the picture together.","jigsaw"],["Spot the Difference","🔍","Find what changed.","difference"],["Hidden Objects","🕵️","Find hidden items.","hidden"],["Memory Sequence","🧠","Remember a growing sequence.","sequence"],["Word Battle","⚔️","Build words from letters.","wordbattle"],["Dots Challenge","🔵","Connect matching dots.","dotschallenge"],["Hex Puzzle","⬡","Fit shapes on a hex board.","hex"],["Block Puzzle","🟦","Fit blocks and clear rows.","blockpuzzle"],["Bubble Pop","🫧","Match bubbles and clear the board.","bubble"],["Solitaire","🂡","Sort cards into foundations.","solitaire"],["Spider Solitaire","🕷️","Arrange descending card sequences.","spider"],["Mahjong Match","🀄","Pair matching tiles.","mahjong"],["Yahtzee","🎲","Roll dice for combinations.","yahtzee"],["Mini Golf","⛳","Sink the ball in few shots.","minigolf"]];
 const allGames=[...starterGames,...extraGames];
+const guestModeBtn=document.getElementById('guestModeBtn');
+if(guestModeBtn){guestModeBtn.addEventListener('click',()=>{localStorage.setItem('wonderland-guest-mode','1');const note=document.getElementById('guestModeNotice');if(note)note.hidden=false;});}
+const guestNotice=document.getElementById('guestModeNotice');
+if(guestNotice&&localStorage.getItem('wonderland-guest-mode')==='1')guestNotice.hidden=false;
 const gameGrid=document.getElementById('starterGameGrid');
 if(gameGrid)allGames.forEach(([name,emoji,description,id],i)=>{const card=document.createElement('article');card.className='starter-card';const art=document.createElement('div');art.className='starter-art';art.setAttribute('aria-hidden','true');art.textContent=emoji;const body=document.createElement('div');body.className='starter-card-body';const title=document.createElement('h3');title.textContent=name;const desc=document.createElement('p');desc.textContent=description;const play=document.createElement('a');play.className='primary-btn starter-play';play.href='game.html?game='+encodeURIComponent(id);play.textContent='Play';body.append(title,desc,play);card.append(art,body);gameGrid.append(card)});
 const menu=document.getElementById('sideMenu'),scrim=document.getElementById('menuScrim'),menuButton=document.getElementById('menuButton');
